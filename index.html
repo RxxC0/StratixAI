@@ -145,9 +145,93 @@ function result(o,f,fin){if(!P){o.innerHTML='<div class="error" style="display:b
 const p=P,me=[['positionnement','Positionnement'],['duels','Duels'],['communication','Communication'],['decisions','Décisions']];
 o.innerHTML='<div class="panel scoreCard"><div class="top"><div class="brand" style="font-size:20px">STRAT<span class="orange">IX</span></div><span class="eyebrow">PLAYER REPORT</span></div><p class="eyebrow">'+e(A.rank||'')+' · '+e(A.role||'')+' · '+e(A.mode||'')+'</p><div class="score">'+p.score+'</div><span class="muted">NOTE GLOBALE / 100</span><h2 style="margin:8px 0">'+e(p.verdict)+'</h2><div class="eyebrow" style="margin-top:12px">CE QUI TE FAIT PERDRE DES ROUNDS</div><div class="tags" style="margin-top:8px">'+(A.pains||[]).map(x=>'<span class="tag">'+e(x)+'</span>').join('')+'</div><div class="divider"></div><div class="blur" aria-hidden="true"><div class="eyebrow">COMPÉTENCES</div>'+me.map(([k,n])=>'<div class="metric"><span>'+n+'</span><b>'+p.metrics[k]+'/100</b><div class="track"><div class="fill" style="width:'+p.metrics[k]+'%"></div></div></div>').join('')+'<div class="eyebrow" style="color:#36C98B">POINTS FORTS</div>'+p.strengths.map(x=>'<div class="point good">'+e(x)+'</div>').join('')+'<div class="eyebrow" style="color:#EF7777">AXES DE PROGRESSION</div>'+p.weaknesses.map(x=>'<div class="point bad">'+e(x)+'</div>').join('')+'<div class="eyebrow">MISSION · PROCHAIN MATCH</div><div class="point">'+e(p.training)+'</div></div></div><p class="tiny">Évaluation fondée uniquement sur ce que tu as raconté.</p>';
 if(fin)f.append(btn('Débloquer'));else f.append(btn('Sauvegarder ma carte',()=>go(16)))}
-function login(o,f){o.innerHTML='<h2>Sauvegarde ta carte de joueur</h2><p class="muted">Tes réponses et ta carte restent liées à ton compte.</p><button class="opt" data-p="Google">Continuer avec Google</button><button class="opt" data-p="Apple">Continuer avec Apple</button><div id="le" class="error" role="alert"></div>';
-o.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{const cfg=(window.STRATIX_AUTH||{})[x.dataset.p.toLowerCase()];const er=document.getElementById('le');if(typeof cfg==='function'){cfg(A,P).then(()=>go(17)).catch(()=>{er.textContent='La connexion a échoué. Réessaie.';er.style.display='block'})}else{er.textContent='La connexion '+x.dataset.p+' n’est pas encore activée sur Stratix. Tes réponses et ta carte restent sur cet appareil.';er.style.display='block'}});
-f.append(btn('Plus tard',()=>go(17)));f.firstChild.classList.add('secondary')}
+function login(o,f){
+let mode="register";
+o.innerHTML=`
+  <h2>Sauvegarde ta carte de joueur</h2>
+  <p class="muted">Crée ton compte ou connecte-toi pour conserver tes réponses et ta première analyse.</p>
+  <div class="tags" style="margin:8px 0 4px">
+    <button type="button" class="opt sel" id="authCreate" style="flex:1;text-align:center">Créer un compte</button>
+    <button type="button" class="opt" id="authLogin" style="flex:1;text-align:center">Se connecter</button>
+  </div>
+  <div class="field">
+    <label for="authEmail">Adresse e-mail</label>
+    <input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="toi@exemple.fr">
+  </div>
+  <div class="field">
+    <label for="authPassword">Mot de passe</label>
+    <input id="authPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="8 caractères minimum">
+    <span class="tiny" id="authHint">Choisis un mot de passe d'au moins 8 caractères.</span>
+  </div>
+  <div id="le" class="error" role="alert"></div>
+`;
+const create=o.querySelector("#authCreate");
+const signin=o.querySelector("#authLogin");
+const email=o.querySelector("#authEmail");
+const password=o.querySelector("#authPassword");
+const hint=o.querySelector("#authHint");
+const error=o.querySelector("#le");
+
+function clearError(){error.textContent="";error.style.display="none";}
+function showError(message){error.textContent=message;error.style.display="block";}
+function setMode(next){
+  mode=next;
+  create.classList.toggle("sel",mode==="register");
+  signin.classList.toggle("sel",mode==="login");
+  password.autocomplete=mode==="register"?"new-password":"current-password";
+  hint.textContent=mode==="register"?"Choisis un mot de passe d'au moins 8 caractères.":"Entre le mot de passe de ton compte.";
+  submit.textContent=mode==="register"?"Créer mon compte":"Me connecter";
+  clearError();
+}
+create.onclick=()=>setMode("register");
+signin.onclick=()=>setMode("login");
+
+const submit=btn("Créer mon compte",async()=>{
+  clearError();
+  const mail=email.value.trim().toLowerCase();
+  const pass=password.value;
+  if(!mail||!email.checkValidity()){showError("Entre une adresse e-mail valide.");return;}
+  if(pass.length<8){showError("Ton mot de passe doit contenir au moins 8 caractères.");return;}
+  if(new TextEncoder().encode(pass).length>72){showError("Ton mot de passe est trop long (72 octets maximum).");return;}
+
+  submit.disabled=true;
+  submit.textContent=mode==="register"?"Création du compte…":"Connexion…";
+  try{
+    const auth=await fetch(mode==="register"?"/api/auth/register":"/api/auth/login",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      credentials:"same-origin",
+      body:JSON.stringify({email:mail,password:pass})
+    });
+    const authData=await auth.json().catch(()=>({}));
+    if(!auth.ok)throw Error(authData.error||"Impossible de créer la session.");
+
+    submit.textContent="Sauvegarde de ta carte…";
+    const saved=await fetch("/api/account/save",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      credentials:"same-origin",
+      body:JSON.stringify({onboarding:A,firstAnalysis:P})
+    });
+    const savedData=await saved.json().catch(()=>({}));
+    if(!saved.ok)throw Error(savedData.error||"Ton compte est prêt, mais la sauvegarde de ta carte a échoué. Réessaie.");
+
+    busy=false;
+    go(17);
+  }catch(ex){
+    showError(ex.message||"Une erreur est survenue. Réessaie.");
+  }finally{
+    submit.disabled=false;
+    if(submit.isConnected)submit.textContent=mode==="register"?"Créer mon compte":"Me connecter";
+  }
+});
+f.append(submit);
+
+const later=btn("Plus tard",()=>go(17));
+later.classList.add("secondary");
+f.append(later);
+setMode("register");
+}
 document.getElementById('start').onclick=()=>{A={};P=null;busy=false;root.classList.add('on');go(0)};
 })();
 </script>
