@@ -103,13 +103,19 @@ sans justification.
 
     res.json(data);
 
-  } catch (e) {
-    console.error("Stratix API error:", e.message);
+ } catch (e) {
+  console.error("========== STRATIX ERROR ==========");
+  console.error("Message :", e.message);
+  console.error("Code :", e.code);
+  console.error("Status :", e.status);
+  console.error("Type :", e.type);
+  console.error("Détails :", e);
+  console.error("===================================");
 
-    res.status(500).json({
-      error: "Le moteur IA est momentanément indisponible."
-    });
-  }
+  res.status(500).json({
+    error: "Erreur OpenAI : " + (e.message || "Erreur inconnue")
+  });
+}
 });
 
 app.listen(port, () => {
