@@ -30,7 +30,7 @@ const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "50kb" }));
-app.use(express.static(path.dirname(fileURLToPath(import.meta.url))));
+app.get("/", (req, res) => res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)), "index.html")));
 
 const PgStore = connectPgSimple(session);
 app.use(session({
