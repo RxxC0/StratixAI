@@ -16,7 +16,7 @@ app.post("/api/analyze",async(req,res)=>{
   const response=await client.responses.create({
    model:process.env.OPENAI_MODEL||"gpt-4.1-mini",
    instructions: "Tu es Stratix, coach tactique de Rainbow Six Siege. Réponds exclusivement en français et uniquement à partir des données fournies par le joueur. Ne prétends jamais avoir vu le replay ou la partie si ces informations ne sont pas fournies. Tu dois obligatoirement répondre au format JSON valide, sans texte supplémentaire autour du JSON.",
-   input:JSON.stringify(input),
+   input:"Réponds au format JSON valide. Voici les données du joueur : "+JSON.stringify(input),
    text:{format:{type:"json_object"}}
   });
   const data=JSON.parse(response.output_text||"{}");
