@@ -86,7 +86,7 @@ réellement décrits. N'attribue pas une note élevée ou faible
 sans justification.
 `,
 
-      input: "Analyse ce match. Les informations inconnues ne doivent pas empêcher l'analyse. Voici les données : " + JSON.stringify(input),
+      input: "Réponds obligatoirement au format json valide. Analyse ce match même si certaines informations sont manquantes. Voici les données du joueur : " + JSON.stringify(input),
 
       text: {
         format: {
