@@ -5,7 +5,7 @@
 :root{--bg:#0B0F14;--panel:#151B23;--txt:#F2F5F7;--orange:#FF5A1F;--muted:#93A0AE}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Rajdhani,sans-serif}.wrap{max-width:620px;margin:auto;padding:24px 18px 40px;min-height:100vh}.screen{display:none}.screen.active{display:block;animation:in .2s}@keyframes in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}.brand{font-size:28px;font-weight:700;letter-spacing:2px}.orange{color:var(--orange)}.eyebrow{font-size:12px;letter-spacing:2px;color:var(--orange);font-weight:700}.muted{color:var(--muted)}.hero{min-height:85vh;display:flex;flex-direction:column;justify-content:center}.hero h1{font-size:clamp(70px,17vw,108px);line-height:.9;margin:18px 0 22px}.hero p{font-size:24px;color:#AAB4C0;max-width:310px}.mark{height:4px;width:58px;background:var(--orange);margin:12px 0 22px}.btn{border:0;border-radius:12px;padding:15px;background:var(--orange);color:#101317;font-size:19px;font-weight:700;width:100%;cursor:pointer;transition:.13s}.btn:active{transform:scale(.98);filter:brightness(1.15)}.secondary{background:var(--panel);color:var(--txt);border:1px solid #39434F}.panel{background:var(--panel);border:1px solid #293440;border-radius:12px;padding:17px}.field{display:flex;flex-direction:column;gap:6px;margin:14px 0}.field label{font-weight:700;font-size:16px}input,select,textarea{width:100%;background:#0D1219;color:var(--txt);border:1px solid #303B48;border-radius:12px;padding:12px;font:500 17px Rajdhani,sans-serif;min-height:46px}textarea{min-height:115px;resize:vertical}input:focus,select:focus,textarea:focus{outline:1px solid var(--orange)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.error{display:none;background:#301A15;color:#FFAD8D;border:1px solid #75402D;border-radius:12px;padding:12px;margin:12px 0}.progress{height:3px;background:#28313C;margin:18px 0 25px}.progress span{display:block;height:100%;width:50%;background:var(--orange)}.loading{min-height:400px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}.sweep{position:absolute;top:0;width:100%;height:2px;background:var(--orange);box-shadow:0 0 20px 5px #ff5a1f88;animation:sweep 2s linear forwards}@keyframes sweep{to{top:100%}}.stage{opacity:0;animation:fade .3s forwards}.stage:nth-of-type(3){animation-delay:.4s}.stage:nth-of-type(4){animation-delay:.9s}.stage:nth-of-type(5){animation-delay:1.4s}@keyframes fade{to{opacity:1}}.score{font-size:110px;line-height:.95;color:var(--orange);font-weight:700}.divider{height:1px;background:#303B48;margin:19px 0}.metric{margin:12px 0;display:grid;grid-template-columns:1fr auto;gap:7px}.track{grid-column:1/-1;height:7px;border-radius:8px;background:#303945;overflow:hidden}.fill{height:100%;background:var(--orange)}.point{background:#101820;padding:11px;border-radius:12px;margin:8px 0;font-size:17px}.good{border-left:3px solid #36C98B}.bad{border-left:3px solid #EF5555}.tag{border:1px solid #3B4652;border-radius:12px;padding:5px 10px}.foot{text-align:center;color:#778493;font-size:12px;letter-spacing:1px;padding:20px}.top{display:flex;justify-content:space-between;align-items:center}.scoreCard{padding:20px 17px;background:#111821}.tiny{font-size:12px;color:#8995A2}@media(min-width:600px){.wrap{padding:35px 28px}}
 </style></head><body><main class="wrap">
 
-<section class="screen active" id="home"><div class="hero"><div class="eyebrow">TACTICAL PERFORMANCE COACH</div><h1>STRAT<span class="orange">IX</span></h1><div class="mark"></div><p>Découvre ce qui te fait perdre tes rounds.</p><button class="btn" id="start">Commencer →</button><div class="foot">READ THE ROUND. OWN THE GAME.</div></div></section>
+<section class="screen active" id="home"><div class="hero"><div class="eyebrow">TACTICAL PERFORMANCE COACH</div><h1>STRAT<span class="orange">IX</span></h1><div class="mark"></div><p>Découvre ce qui te fait perdre tes rounds.</p><button class="btn" id="start">Commencer →</button><button class="btn secondary" id="acc" style="margin-top:16px">J’ai déjà un compte</button><div class="foot">READ THE ROUND. OWN THE GAME.</div></div></section>
 
 <section class="screen" id="form"><div class="top"><div class="brand">STRAT<span class="orange">IX</span></div><span class="eyebrow">01 / ANALYSE</span></div><h2 style="font-size:32px;margin-bottom:0">Ton dernier match.</h2><p class="muted">Les détails font la différence. Sois précis.</p><div class="progress"><span></span></div>
 
@@ -53,7 +53,7 @@ $('submit').disabled=true;$('submit').textContent='Analyse en cours…';show('lo
 
 try{let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9000);let res;try{res=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({match:m}),signal:ctrl.signal})}finally{clearTimeout(timer)}
 
-let p=await res.json();if(!res.ok)throw Error(p.error||'Le service IA est indisponible.');
+let p=await res.json();if(!res.ok)throw Error(p.error||'Le service IA est indisponible.');if(p.locked){show('home');window.__lock(p);return}
 
 if(!Number.isInteger(p.score)||p.score<0||p.score>100||!p.metrics||!['positionnement','duels','communication','decisions'].every(k=>Number.isInteger(p.metrics[k])&&p.metrics[k]>=0&&p.metrics[k]<=100)||!p.verdict||!p.summary||!Array.isArray(p.strengths)||p.strengths.length!==2||!Array.isArray(p.weaknesses)||p.weaknesses.length!==2||!p.training)throw Error("Donne-moi plus de détails sur ton match pour que je puisse t'analyser");
 
@@ -81,9 +81,14 @@ t('STRATIX',100,145,60);t('PLAYER REPORT',760,140,23,'#FF5A1F');t(m.map+' · '+m
 .obf{padding-top:16px;display:grid;gap:16px}.obf:empty{display:none}
 .hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffffff40}.hold span{position:relative}
 .blur{filter:blur(7px);user-select:none;pointer-events:none}.bar{height:7px;border-radius:8px;background:#303945;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .9s}
-.tags{display:flex;flex-wrap:wrap;gap:8px}.st{color:#6B7785;transition:.3s}.st.on{color:var(--txt)}.st.on b{color:var(--orange)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+#pay,#full{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}#pay.on,#full.on{display:block}
+.xb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid #39434F;color:var(--txt);font:700 22px Rajdhani,sans-serif;cursor:pointer;z-index:2;transition:transform .13s,filter .13s}.xb:active{transform:scale(.94);filter:brightness(1.3)}
+.big{font-size:clamp(64px,19vw,104px);font-weight:700;color:var(--orange);line-height:.95}.opt small{display:block;font-size:16px;color:var(--muted);font-weight:500}.opt .eyebrow{margin-bottom:4px}.obs a{color:var(--orange)}.st{color:#6B7785;transition:.3s}.st.on{color:var(--txt)}.st.on b{color:var(--orange)}
 </style>
 <div id="ob" role="dialog" aria-label="Onboarding Stratix"></div>
+<div id="pay" role="dialog" aria-label="Paiement"></div>
+<div id="full" role="dialog" aria-label="Carte de joueur"></div>
 <script>
 (()=>{
 const R=['Cuivre/Bronze','Argent','Or','Platine','Émeraude','Diamant','Champion'],N=17,root=document.getElementById('ob'),
@@ -116,7 +121,7 @@ o.querySelectorAll('.opt').forEach((x,n)=>x.onclick=()=>{const v=s.o[n];if(m){le
 function promise(o,f){o.innerHTML='<div class="eyebrow">STRATIX</div><h2 style="font-size:40px">Découvre ce qui te fait perdre tes rounds</h2><div class="panel scoreCard"><div class="top"><div class="brand" style="font-size:20px">STRAT<span class="orange">IX</span></div><span class="eyebrow">EXEMPLE</span></div><div class="score" id="pc">0</div><span class="muted">NOTE GLOBALE / 100</span>'+['Positionnement','Duels','Communication','Décisions'].map(x=>'<div class="metric"><span>'+x+'</span><div class="track"><div class="fill" style="width:0;transition:width 1s"></div></div></div>').join('')+'</div><p class="tiny">Aperçu illustré de ta future carte de joueur.</p>';nx(f,'Continuer');
 let n=0;const el=o.querySelector('#pc'),t=setInterval(()=>{if(!el.isConnected||n>=100){clearInterval(t);return}n+=2;el.textContent=n},30);
 o.querySelectorAll('.fill').forEach((x,k)=>setTimeout(()=>{if(x.isConnected)x.style.width=[70,55,80,62][k]+'%'},300+k*350))}
-function ok(p){return p&&Number.isInteger(p.score)&&p.score>=0&&p.score<=100&&p.metrics&&['positionnement','duels','communication','decisions'].every(k=>Number.isInteger(p.metrics[k]))&&p.verdict&&p.summary&&Array.isArray(p.strengths)&&Array.isArray(p.weaknesses)&&p.weaknesses.length>0&&p.training}
+function ok(p){return p&&Number.isInteger(p.score)&&p.score>=0&&p.score<=100&&p.verdict&&Array.isArray(p.weaknesses)&&p.weaknesses.length>0}
 function analyse(o,f){const mp=document.getElementById('map').innerHTML,v=A.form||{};
 o.innerHTML='<h2>Ta première analyse</h2><p class="muted">Raconte un match récent. Sois précis.</p><div class="field"><label>Carte</label><select id="om">'+mp+'</select></div><div class="field"><label>Côté</label><select id="os"><option value="">Choisir</option><option>Attaque</option><option>Défense</option></select></div><div class="field"><label>Résultat</label><select id="or"><option value="">Choisir</option><option>Victoire</option><option>Défaite</option></select></div><div class="field"><label>Raconte ce qui s’est passé</label><textarea id="ot" maxlength="2500" style="min-height:80px" placeholder="Ex. : je meurs souvent en premier à l’entrée, sans drone…"></textarea></div><div id="oe" class="error" role="alert"></div>';
 om.value=v.map||'';os.value=v.side||'';or.value=v.out||'';ot.value=v.story||'';
@@ -141,97 +146,59 @@ async function build(o,f){const L=['Lecture de ton profil','Analyse de tes point
 o.innerHTML='<h2>Construction de ta carte</h2><div class="score" id="bp">0%</div><div class="bar"><i id="bb" style="transition:width .1s"></i></div>'+L.map(x=>'<div class="st"><b>●</b> '+x+'</div>').join('');
 const st=o.querySelectorAll('.st');for(let n=0;n<=100;n++){if(!o.isConnected||i!==14)return;document.getElementById('bp').textContent=n+'%';document.getElementById('bb').style.width=n+'%';st.forEach((x,k)=>x.classList.toggle('on',n>=k*34));await sleep(45)}
 await sleep(400);if(i===14)go(15)}
+let afterLogin=null,acct=null;const KEYS=['positionnement','duels','communication','decisions'],NAMES=['Positionnement','Duels','Communication','Décisions'];
+const jf=async(u,b)=>{const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const d=await r.json().catch(()=>({}));if(!r.ok){const x=Error(d.message?('Whop '+(d.code??r.status)+' — '+d.message):(d.error||'Une erreur est survenue.'));x.status=r.status;throw x}return d};
+async function getAcct(){try{acct=await jf('/api/account')}catch(_){acct=null}return acct}
+function body(p){return '<div class="eyebrow">COMPÉTENCES</div>'+KEYS.map((k,n)=>'<div class="metric"><span>'+NAMES[n]+'</span><b>'+p.metrics[k]+'/100</b><div class="track"><div class="fill" style="width:'+p.metrics[k]+'%"></div></div></div>').join('')+'<div class="eyebrow" style="color:#36C98B">POINTS FORTS</div>'+p.strengths.map(x=>'<div class="point good">'+e(x)+'</div>').join('')+'<div class="eyebrow" style="color:#EF7777">POINTS FAIBLES</div>'+p.weaknesses.map(x=>'<div class="point bad">'+e(x)+'</div>').join('')+'<div class="eyebrow">CONSEIL · PROCHAIN MATCH</div><div class="point">'+e(p.training)+'</div>'}
+function skel(){const l='<div class="point">████████████ ██████ ████████</div>';return '<div class="eyebrow">COMPÉTENCES</div>'+NAMES.map(n=>'<div class="metric"><span>'+n+'</span><b>•• /100</b><div class="track"><div class="fill" style="width:40%"></div></div></div>').join('')+'<div class="eyebrow" style="color:#36C98B">POINTS FORTS</div>'+l+l+'<div class="eyebrow" style="color:#EF7777">POINTS FAIBLES</div>'+l+l+'<div class="eyebrow">CONSEIL · PROCHAIN MATCH</div>'+l}
+function cardHTML(p,a,lk){return '<div class="panel scoreCard"><div class="top"><div class="brand" style="font-size:18px">STRAT<span class="orange">IX</span></div><span class="eyebrow">PLAYER REPORT</span></div><p class="eyebrow" style="margin-top:16px">'+[a.rank,a.role,a.mode].filter(Boolean).map(e).join(' · ')+'</p><div class="score">'+p.score+'</div><span class="muted">NOTE GLOBALE / 100</span><h2 style="margin:8px 0">'+e(p.verdict)+'</h2>'+((a.pains||[]).length?'<div class="eyebrow" style="margin-top:16px">CE QUI TE FAIT PERDRE DES ROUNDS</div><div class="tags" style="margin-top:8px">'+a.pains.map(x=>'<span class="tag">'+e(x)+'</span>').join('')+'</div>':'')+'<div class="divider"></div><div class="'+(lk?'blur':'')+'"'+(lk?' aria-hidden="true"':'')+'>'+(lk?skel():body(p))+'</div></div><p class="tiny">Évaluation fondée uniquement sur ce que tu as raconté.</p>'}
 function result(o,f,fin){if(!P){o.innerHTML='<div class="error" style="display:block">Ta carte n’est pas disponible. Relance l’analyse.</div>';f.append(btn('Refaire l’analyse',()=>go(8)));return}
-const p=P,me=[['positionnement','Positionnement'],['duels','Duels'],['communication','Communication'],['decisions','Décisions']];
-o.innerHTML='<div class="panel scoreCard"><div class="top"><div class="brand" style="font-size:20px">STRAT<span class="orange">IX</span></div><span class="eyebrow">PLAYER REPORT</span></div><p class="eyebrow">'+e(A.rank||'')+' · '+e(A.role||'')+' · '+e(A.mode||'')+'</p><div class="score">'+p.score+'</div><span class="muted">NOTE GLOBALE / 100</span><h2 style="margin:8px 0">'+e(p.verdict)+'</h2><div class="eyebrow" style="margin-top:12px">CE QUI TE FAIT PERDRE DES ROUNDS</div><div class="tags" style="margin-top:8px">'+(A.pains||[]).map(x=>'<span class="tag">'+e(x)+'</span>').join('')+'</div><div class="divider"></div><div class="blur" aria-hidden="true"><div class="eyebrow">COMPÉTENCES</div>'+me.map(([k,n])=>'<div class="metric"><span>'+n+'</span><b>'+p.metrics[k]+'/100</b><div class="track"><div class="fill" style="width:'+p.metrics[k]+'%"></div></div></div>').join('')+'<div class="eyebrow" style="color:#36C98B">POINTS FORTS</div>'+p.strengths.map(x=>'<div class="point good">'+e(x)+'</div>').join('')+'<div class="eyebrow" style="color:#EF7777">AXES DE PROGRESSION</div>'+p.weaknesses.map(x=>'<div class="point bad">'+e(x)+'</div>').join('')+'<div class="eyebrow">MISSION · PROCHAIN MATCH</div><div class="point">'+e(p.training)+'</div></div></div><p class="tiny">Évaluation fondée uniquement sur ce que tu as raconté.</p>';
-if(fin)f.append(btn('Débloquer'));else f.append(btn('Sauvegarder ma carte',()=>go(16)))}
-function login(o,f){
-let mode="register";
-o.innerHTML=`
-  <h2>Sauvegarde ta carte de joueur</h2>
-  <p class="muted">Crée ton compte ou connecte-toi pour conserver tes réponses et ta première analyse.</p>
-  <div class="tags" style="margin:8px 0 4px">
-    <button type="button" class="opt sel" id="authCreate" style="flex:1;text-align:center">Créer un compte</button>
-    <button type="button" class="opt" id="authLogin" style="flex:1;text-align:center">Se connecter</button>
-  </div>
-  <div class="field">
-    <label for="authEmail">Adresse e-mail</label>
-    <input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="toi@exemple.fr">
-  </div>
-  <div class="field">
-    <label for="authPassword">Mot de passe</label>
-    <input id="authPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="8 caractères minimum">
-    <span class="tiny" id="authHint">Choisis un mot de passe d'au moins 8 caractères.</span>
-  </div>
-  <div id="le" class="error" role="alert"></div>
-`;
-const create=o.querySelector("#authCreate");
-const signin=o.querySelector("#authLogin");
-const email=o.querySelector("#authEmail");
-const password=o.querySelector("#authPassword");
-const hint=o.querySelector("#authHint");
-const error=o.querySelector("#le");
+o.innerHTML=cardHTML(P,A,P.locked!==false);
+if(P.locked===false)f.append(fin?btn('Fermer',()=>root.classList.remove('on')):btn('Sauvegarder ma carte',()=>go(16)));
+else f.append(fin?btn('Débloquer',payMain):btn('Sauvegarder ma carte',()=>go(16)))}
+window.__lock=p=>{P=p;root.classList.add('on');go(15)};
+function login(o,f){o.innerHTML='<h2>Sauvegarde ta carte de joueur</h2><p class="muted">Crée ton compte ou connecte-toi pour retrouver tes réponses et ta carte. Elles sont enregistrées sur nos serveurs, liées à ton adresse e-mail.</p><div class="field"><label for="le1">Adresse e-mail</label><input id="le1" type="email" autocomplete="email" maxlength="254"></div><div class="field"><label for="le2">Mot de passe (8 caractères minimum)</label><input id="le2" type="password" autocomplete="current-password" maxlength="72"></div><div id="le" class="error" role="alert"></div>';
+const er=document.getElementById('le'),b1=btn('Créer mon compte'),b2=btn('J’ai déjà un compte');b2.classList.add('secondary');
+const run=async(mode,b)=>{er.style.display='none';const email=document.getElementById('le1').value.trim(),password=document.getElementById('le2').value;
+if(!email||password.length<8){er.textContent='Entre une adresse e-mail et un mot de passe de 8 caractères minimum.';er.style.display='block';return}
+const t=b.textContent;b1.disabled=b2.disabled=true;b.textContent='Un instant…';
+try{await jf('/api/auth/'+mode,{email,password});if(P)await jf('/api/account/save',{onboarding:A});const cb=afterLogin;afterLogin=null;cb?cb():go(17)}
+catch(x){er.textContent=x.message||'Erreur de connexion au serveur.';er.style.display='block';b1.disabled=b2.disabled=false;b.textContent=t}};
+b1.onclick=()=>run('register',b1);b2.onclick=()=>run('login',b2);const b3=btn('Plus tard',()=>{if(afterLogin===showAccount){afterLogin=null;root.classList.remove('on')}else go(17)});b3.classList.add('secondary');f.append(b1,b2,b3)}
 
-function clearError(){error.textContent="";error.style.display="none";}
-function showError(message){error.textContent=message;error.style.display="block";}
-function setMode(next){
-  mode=next;
-  create.classList.toggle("sel",mode==="register");
-  signin.classList.toggle("sel",mode==="login");
-  password.autocomplete=mode==="register"?"new-password":"current-password";
-  hint.textContent=mode==="register"?"Choisis un mot de passe d'au moins 8 caractères.":"Entre le mot de passe de ton compte.";
-  submit.textContent=mode==="register"?"Créer mon compte":"Me connecter";
-  clearError();
-}
-create.onclick=()=>setMode("register");
-signin.onclick=()=>setMode("login");
+/* ---- Paiement ---- */
+const pay=$('pay');let sel='yearly';
+function payClose(){pay.className='';pay.innerHTML=''}
+async function checkout(offer,b,er){er.style.display='none';b.disabled=true;const t=b.textContent;b.textContent='Ouverture du paiement…';
+try{const d=await jf('/api/whop/checkout',{offer});location.href=d.purchase_url}
+catch(x){if(x.status===401){payClose();afterLogin=()=>{go(17);payMain()};root.classList.add('on');go(16);return}er.textContent=x.message;er.style.display='block';b.disabled=false;b.textContent=t}}
+async function payMain(){await getAcct();pay.className='on';
+pay.innerHTML='<button class="xb" id="px" aria-label="Fermer">✕</button><div class="ob"><div class="obs" style="padding-top:56px"><div class="eyebrow">STRATIX PREMIUM</div><h2>Débloque ta carte de joueur complète</h2><button class="opt sel" data-o="yearly"><div class="eyebrow">MEILLEURE OFFRE</div>Annuel · 29,99 € par an<small>soit 2,50 € par mois</small></button><button class="opt" data-o="monthly">Mensuel · 9 € par mois</button><p class="tiny">Prix TVA comprise.</p><div class="panel"><div class="eyebrow">CE QUE TU DÉBLOQUES</div><p style="margin-top:8px">La carte de joueur complète : les quatre sous-notes, les points forts et faibles, et le conseil d’entraînement.</p></div><p class="muted" style="font-size:16px">L’abonnement se renouvelle automatiquement. Tu peux le résilier à tout moment.</p><p class="tiny"><a href="/conditions" target="_blank" rel="noopener">Conditions</a> · <a href="/confidentialite" target="_blank" rel="noopener">Confidentialité</a></p>'
++(acct&&acct.admin?'<div class="panel"><div class="eyebrow">ADMINISTRATEUR</div><div style="display:grid;gap:8px;margin-top:8px"><button class="btn secondary" data-k="test">Créer un code de test à 100 %</button><button class="btn secondary" data-k="euro">Créer un code qui laisse 1 €</button></div><input id="pcode" readonly style="margin-top:8px;display:none"><div id="pce" class="error"></div></div>':'')
++'</div><div class="obf"><div id="pe" class="error" role="alert"></div><button class="btn" id="pgo">Continuer</button></div></div>';
+sel='yearly';pay.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{sel=x.dataset.o;pay.querySelectorAll('[data-o]').forEach(y=>y.classList.toggle('sel',y===x))});
+$('px').onclick=payDiscount;$('pgo').onclick=()=>checkout(sel,$('pgo'),$('pe'));
+pay.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const er=$('pce');er.style.display='none';b.disabled=true;try{const d=await jf('/api/admin/promo',{kind:b.dataset.k});const c=$('pcode');c.value=d.code;c.style.display='block';c.select()}catch(x){er.textContent=x.message;er.style.display='block'}b.disabled=false})}
+function payDiscount(){pay.innerHTML='<button class="xb" id="px" aria-label="Fermer">✕</button><div class="ob"><div class="obs" style="padding-top:56px;justify-content:center"><div class="eyebrow">OFFRE RÉDUITE</div><div class="big">14,99 €<br>par an</div><p style="font-size:26px">au lieu de 29,99 €</p><p class="muted">Prix TVA comprise. L’abonnement se renouvelle automatiquement et peut être résilié à tout moment.</p></div><div class="obf"><div id="pe" class="error" role="alert"></div><button class="btn" id="pgo">Profiter de l’offre</button><button class="btn secondary" id="pno">Non merci</button></div></div>';
+$('px').onclick=$('pno').onclick=payClose;$('pgo').onclick=()=>checkout('yearly_offer',$('pgo'),$('pe'))}
 
-const submit=btn("Créer mon compte",async()=>{
-  clearError();
-  const mail=email.value.trim().toLowerCase();
-  const pass=password.value;
-  if(!mail||!email.checkValidity()){showError("Entre une adresse e-mail valide.");return;}
-  if(pass.length<8){showError("Ton mot de passe doit contenir au moins 8 caractères.");return;}
-  if(new TextEncoder().encode(pass).length>72){showError("Ton mot de passe est trop long (72 octets maximum).");return;}
-
-  submit.disabled=true;
-  submit.textContent=mode==="register"?"Création du compte…":"Connexion…";
-  try{
-    const auth=await fetch(mode==="register"?"/api/auth/register":"/api/auth/login",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      credentials:"same-origin",
-      body:JSON.stringify({email:mail,password:pass})
-    });
-    const authData=await auth.json().catch(()=>({}));
-    if(!auth.ok)throw Error(authData.error||"Impossible de créer la session.");
-
-    submit.textContent="Sauvegarde de ta carte…";
-    const saved=await fetch("/api/account/save",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      credentials:"same-origin",
-      body:JSON.stringify({onboarding:A,firstAnalysis:P})
-    });
-    const savedData=await saved.json().catch(()=>({}));
-    if(!saved.ok)throw Error(savedData.error||"Ton compte est prêt, mais la sauvegarde de ta carte a échoué. Réessaie.");
-
-    busy=false;
-    go(17);
-  }catch(ex){
-    showError(ex.message||"Une erreur est survenue. Réessaie.");
-  }finally{
-    submit.disabled=false;
-    if(submit.isConnected)submit.textContent=mode==="register"?"Créer mon compte":"Me connecter";
-  }
-});
-f.append(submit);
-
-const later=btn("Plus tard",()=>go(17));
-later.classList.add("secondary");
-f.append(later);
-setMode("register");
-}
+/* ---- Carte complète, compte, retour de paiement ---- */
+function fullShell(inner){const F=$('full');F.className='on';F.innerHTML='<div class="ob"><div class="obs">'+inner+'</div><div class="obf" id="ff"></div></div>';return $('ff')}
+function closeFull(){$('full').className='';$('full').innerHTML='';if(location.pathname!=='/')history.replaceState(null,'','/')}
+function fullMsg(t,sub,label,fn){const ff=fullShell('<h2>'+e(t)+'</h2>'+(sub?'<p class="muted">'+e(sub)+'</p>':''));if(label)ff.append(btn(label,fn));ff.append(Object.assign(btn('Fermer',closeFull),{className:'btn secondary'}))}
+function fullCard(c,a){const d=a.premium_until?new Date(a.premium_until).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
+const ff=fullShell(cardHTML(c.card,c.onboarding||{},false)+'<div class="panel"><p>Ton accès est ouvert jusqu’au <b class="orange">'+e(d)+'</b>.</p>'+(a.member_id?'<p style="margin-top:8px"><a href="https://whop.com/billing/manage/'+encodeURIComponent(a.member_id)+'" target="_blank" rel="noopener">Gérer mon abonnement</a></p>':'')+'</div>');
+ff.append(btn('Analyser un nouveau match',()=>{closeFull();root.classList.remove('on');show('form')}));const b=btn('Fermer',closeFull);b.classList.add('secondary');ff.append(b)}
+async function showAccount(){root.classList.remove('on');await getAcct();if(!acct)return;
+if(acct.premium){try{fullCard(await jf('/api/card'),acct)}catch(x){fullMsg('Ta carte n’est pas disponible.',x.message)}}
+else if(P){root.classList.add('on');go(15)}else payMain()}
+async function merci(){let last='';fullShell('<h2>Vérification de ton paiement…</h2>');
+for(let n=0;n<10;n++){try{const v=await jf('/api/whop/verify',{});if(v.premium){const a=await getAcct();try{const c=await jf('/api/card');history.replaceState(null,'','/');return fullCard(c,a)}catch(x){return fullMsg('Ton accès est activé.',x.message)}}}
+catch(x){if(x.status===401)return fullMsg('Reconnecte-toi pour finaliser la vérification.','','Me connecter',()=>{closeFull();afterLogin=merci;root.classList.add('on');go(16)});last=x.message}
+await sleep(3000)}
+fullMsg('Ton paiement est en cours de confirmation.',last,'Réessayer',merci)}
+$('acc').onclick=async()=>{await getAcct();if(acct)return showAccount();afterLogin=showAccount;root.classList.add('on');go(16)};
+if(location.pathname==='/merci')merci();else getAcct().then(a=>{if(a&&a.premium)$('acc').textContent='Ma carte de joueur'});
 document.getElementById('start').onclick=()=>{A={};P=null;busy=false;root.classList.add('on');go(0)};
 })();
 </script>
