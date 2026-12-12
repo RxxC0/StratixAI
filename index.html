@@ -47,7 +47,8 @@ $('matchForm').onsubmit=async e=>{e.preventDefault();clear('formError');
 
 const m={map:$('map').value,side:$('side').value,operator:$('operator').value.trim(),outcome:$('outcome').value,kills:Number($('kills').value),deaths:Number($('deaths').value),assists:Number($('assists').value),story:$('story').value.trim()};
 
-if(!m.map||!m.side||!m.operator||!m.outcome||m.story.length<15||![m.kills,m.deaths,m.assists].every(n=>Number.isInteger(n)&&n>=0&&n<=100)||m.kills+m.deaths+m.assists===0){err('formError',"Donne-moi plus de détails sur ton match pour que je puisse t'analyser");return}
+if(!m.map||!m.side||!m.operator||!m.outcome||![m.kills,m.deaths,m.assists].every(n=>Number.isInteger(n)&&n>=0&&n<=100)){err('formError',"Remplis tous les champs : carte, côté, opérateur, résultat, kills, morts et assists (nombres entiers, 0 si aucun).");return}
+if(m.story.length<15){err('formError',"Donne-moi plus de détails sur ton match pour que je puisse t'analyser");return}
 
 $('submit').disabled=true;$('submit').textContent='Analyse en cours…';show('loading');$('loadStatus').textContent='Connexion au moteur IA…';let start=performance.now();
 
