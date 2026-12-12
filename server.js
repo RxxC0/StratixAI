@@ -408,6 +408,16 @@ function validAnalysis(d) {
     Array.isArray(d.weaknesses) && d.weaknesses.length === 2 && typeof d.training === "string" && d.training;
 }
 
+// Corrige les écarts de format fréquents de l'IA (notes décimales, 3 points au lieu de 2).
+function normalizeAnalysis(d) {
+  if (!d || typeof d !== "object") return {};
+  const n = v => Number.isFinite(Number(v)) ? Math.max(0, Math.min(100, Math.round(Number(v)))) : v;
+  if ("score" in d) d.score = n(d.score);
+  if (d.metrics && typeof d.metrics === "object") for (const k of Object.keys(d.metrics)) d.metrics[k] = n(d.metrics[k]);
+  for (const k of ["strengths", "weaknesses"]) if (Array.isArray(d[k])) d[k] = d[k].filter(x => typeof x === "string" && x.trim()).slice(0, 2);
+  return d;
+}
+
 app.post("/api/analyze", async (req, res) => {
   try {
     const m = req.body?.match;
@@ -457,10 +467,11 @@ Les notes sont des estimations justifiées par les éléments décrits.
       text: { format: { type: "json_object" } }
     });
 
-    const data = JSON.parse(response.output_text || "{}");
+    const data = normalizeAnalysis(JSON.parse(response.output_text || "{}"));
     if (data.error) return res.status(422).json({ error: data.error });
     if (!validAnalysis(data)) {
-      return res.status(422).json({ error: "Donne-moi plus de détails sur ton match pour que je puisse t’analyser" });
+      console.error("Stratix: réponse IA au mauvais format:", response.output_text);
+      return res.status(502).json({ error: "L’analyse n’a pas abouti. Réessaie dans un instant." });
     }
 
     // La version complète reste côté serveur ; seuls les abonnés la reçoivent.
