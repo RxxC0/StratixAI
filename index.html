@@ -178,10 +178,8 @@ pay.innerHTML='<button class="xb" id="px" aria-label="Fermer">✕</button><div c
 +(acct&&acct.admin?'<div class="panel"><div class="eyebrow">ADMINISTRATEUR</div><div style="display:grid;gap:8px;margin-top:8px"><button class="btn secondary" data-k="test">Créer un code de test à 100 %</button><button class="btn secondary" data-k="euro">Créer un code qui laisse 1 €</button></div><input id="pcode" readonly style="margin-top:8px;display:none"><div id="pce" class="error"></div></div>':'')
 +'</div><div class="obf"><div id="pe" class="error" role="alert"></div><button class="btn" id="pgo">Continuer</button></div></div>';
 sel='yearly';pay.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{sel=x.dataset.o;pay.querySelectorAll('[data-o]').forEach(y=>y.classList.toggle('sel',y===x))});
-$('px').onclick=payDiscount;$('pgo').onclick=()=>checkout(sel,$('pgo'),$('pe'));
+$('px').onclick=payClose;$('pgo').onclick=()=>checkout(sel,$('pgo'),$('pe'));
 pay.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const er=$('pce');er.style.display='none';b.disabled=true;try{const d=await jf('/api/admin/promo',{kind:b.dataset.k});const c=$('pcode');c.value=d.code;c.style.display='block';c.select()}catch(x){er.textContent=x.message;er.style.display='block'}b.disabled=false})}
-function payDiscount(){pay.innerHTML='<button class="xb" id="px" aria-label="Fermer">✕</button><div class="ob"><div class="obs" style="padding-top:56px;justify-content:center"><div class="eyebrow">OFFRE RÉDUITE</div><div class="big">14,99 €<br>par an</div><p style="font-size:26px">au lieu de 60 €</p><p class="muted">Prix TVA comprise. L’abonnement se renouvelle automatiquement et peut être résilié à tout moment.</p></div><div class="obf"><div id="pe" class="error" role="alert"></div><button class="btn" id="pgo">Profiter de l’offre</button><button class="btn secondary" id="pno">Non merci</button></div></div>';
-$('px').onclick=$('pno').onclick=payClose;$('pgo').onclick=()=>checkout('yearly_offer',$('pgo'),$('pe'))}
 
 /* ---- Carte complète, compte, retour de paiement ---- */
 function fullShell(inner){const F=$('full');F.className='on';F.innerHTML='<div class="ob"><div class="obs">'+inner+'</div><div class="obf" id="ff"></div></div>';return $('ff')}
