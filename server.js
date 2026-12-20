@@ -207,7 +207,7 @@ app.post("/api/auth/logout", requireAuth, (req, res) => {
 
 const PLANS = {
   monthly: { title: "Premium mensuel", days: 30, price: 9 },
-  yearly: { title: "Premium annuel", days: 365, price: 29.99 },
+  yearly: { title: "Premium annuel", days: 365, price: 60 },
   yearly_offer: { title: "Premium annuel (offre)", days: 365, price: 14.99 }
 };
 
@@ -327,7 +327,7 @@ app.post("/api/admin/promo", requireAuth, async (req, res) => {
         account_id,
         code,
         promo_type: full ? "percentage" : "flat_amount",
-        amount_off: full ? 100 : 28.99,
+        amount_off: full ? 100 : 59,
         base_currency: "eur",
         new_users_only_users: false,
         promo_duration_months: 1,
@@ -496,7 +496,7 @@ const legal = (title, body) => `<!doctype html><html lang="fr"><head><meta chars
 
 app.get("/conditions", (req, res) => res.send(legal("Conditions d’utilisation", `
 <h2>Le service</h2><p>Stratix analyse le récit d’un match de Rainbow Six Siege écrit par le joueur et produit une carte de joueur. L’analyse repose uniquement sur ce que tu racontes : c’est une estimation, pas une mesure.</p>
-<h2>Abonnement</h2><p>L’accès à la carte complète est payant : 29,99 € par an ou 9 € par mois, TVA comprise. L’abonnement se renouvelle automatiquement à chaque échéance et tu peux le résilier à tout moment depuis la page « Gérer mon abonnement ». La résiliation prend effet à la fin de la période déjà payée.</p>
+<h2>Abonnement</h2><p>L’accès à la carte complète est payant : 60 € par an ou 9 € par mois, TVA comprise. L’abonnement se renouvelle automatiquement à chaque échéance et tu peux le résilier à tout moment depuis la page « Gérer mon abonnement ». La résiliation prend effet à la fin de la période déjà payée.</p>
 <h2>Paiement</h2><p>Le paiement est traité par Whop. Stratix ne conserve pas tes données bancaires.</p>
 <h2>Compte</h2><p>Tu es responsable de la confidentialité de ton mot de passe.</p>`)));
 
